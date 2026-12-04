@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Desvelarse</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400;1,6..72,500&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./src/style.css">
+</head>
+<body>
+
+<!-- La escena: lo que ves acostado boca arriba, a oscuras, con el teléfono sobre la cara -->
+<div id="escena">
+  <div class="techo"></div>
+  <div class="coche"></div>
+  <div id="glow" class="glow"></div>
+
+  <div id="sosten" class="sosten">
+    <div id="movil" class="movil">
+      <div class="pantalla">
+        <div id="feed" class="feed"></div>
+        <div class="barra">
+          <div class="estado"><span id="hora">1:47</span><i class="isla"></i><span class="bat"><b id="bateria">23</b>%</span></div>
+          <div class="app"><b>Para ti</b><span>Siguiendo</span></div>
+        </div>
+        <div id="velo" class="velo"></div>
+        <div class="cristal"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Los párpados: la fuerza constante -->
+<div id="sup" class="parpado sup"></div>
+<div id="inf" class="parpado inf"></div>
+<div id="sangre" class="sangre"></div>
+<div id="vineta" class="vineta"></div>
+<div id="negro" class="negro"></div>
+
+<!-- Lo poco que se lee -->
+<header class="hud titulo">
+  <h1>Desvelarse</h1>
+  <p>Es casi la una cincuenta. La alarma suena a las 7:00. Scrollea para no dormirte.</p>
+</header>
+<footer class="hud pie">
+  <button id="sonido" class="sonido" type="button" aria-pressed="false">Activar sonido</button>
+  <p class="leyenda"><span>↓ seguir viendo</span><span>quieto: te duermes</span><span>↑ soltar el teléfono</span></p>
+</footer>
+
+<section id="final" class="final" aria-live="polite" hidden>
+  <p id="final-hora" class="final-hora">2:31 a.m.</p>
+  <p id="final-texto" class="final-texto"></p>
+  <p id="final-dato" class="final-dato"></p>
+  <button id="otra" type="button">Otra noche</button>
+</section>
+
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>

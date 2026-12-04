@@ -1,0 +1,93 @@
+# Desvelarse
+
+Tarea 02 · *Un gesto, un verbo* · S10 Scroll y gesto.
+
+> Escoge un verbo. Diseña una escena donde el scroll no lo ilustre: lo haga.
+
+Son casi las dos de la mañana y estás en la cama, con el teléfono sobre la cara. Lo único que te mantiene despierto es seguir scrolleando. En esta escena el scroll no representa estar despierto: es lo que te mantiene despierto, igual que en la vida real.
+
+## Cómo correrlo
+
+```bash
+npm install
+npm run dev        # → http://localhost:5173
+```
+
+No usa dependencias además de Vite: es HTML, CSS y JavaScript. Se controla con la rueda del mouse, el trackpad, las flechas ↓ ↑ o deslizando el dedo. El botón **Activar sonido** enciende el segundo canal, porque el navegador solo permite iniciar el audio con un clic.
+
+Para revisar estados sin jugar: `?ojos=0.2`, `?fin=caida`, `?fin=dormir`.
+
+## Tarjeta de concepto
+
+| | |
+|---|---|
+| **Verbo** | Desvelarse |
+| **Gesto** | Scroll hacia abajo en un feed infinito |
+| **Fuerza constante** | El sueño: cierra los párpados todo el tiempo y pesa más cada segundo |
+| **Lo que compite** | La velocidad del scroll abre los ojos y mantiene encendida la pantalla |
+| **¿Se gana?** | No. Si "ganas", pierdes horas de sueño. El único final tranquilo es dejar de jugar |
+
+## Tres comportamientos
+
+| Gesto | Qué pasa |
+|---|---|
+| **Scrolleas ↓** | El feed avanza dentro del teléfono, la luz de la pantalla tiñe el cuarto y los párpados se abren |
+| **Paras** | Los párpados caen, todo se desenfoca y el brazo se cansa. Si te duermes con la pantalla encendida, el teléfono se te cae en la cara |
+| **Inviertes ↑** | Regresas por lo que ya viste y bajas el brillo hasta apagar la pantalla. El teléfono baja y te duermes a propósito |
+
+## Extensiones
+
+1. **El tiempo como segunda variable.** Un segundo real equivale a un minuto de la noche: el reloj del teléfono empieza a la 1:47 y la batería se va gastando. El sueño crece con el tiempo (`SUENO_CRECE`), y el feed rinde menos cuantas más publicaciones has visto (`HABITUACION`). A los 5 segundos un scroll suave te despierta. A los 60, ni scrolleando rápido.
+2. **Un segundo canal: luz y sonido.**
+   - **Luz:** el color de la publicación que estás viendo ilumina el cuarto.
+   - **Sonido:** se oye el ruido del cuarto, el tic-tac del reloj y un clic por cada publicación que pasa. Todo pasa por un filtro pasa-bajos que se cierra junto con los ojos, así que detrás de los párpados el cuarto suena apagado.
+   - **Sacudida:** si casi te duermes y el scroll te regresa, la imagen tiembla, como la sacudida hípnica que da justo al quedarse dormido.
+
+## Storyboard
+
+1. **1:47 a.m.** El teléfono sobre la cara, el feed a la mitad y la luz rosa del neón en el techo. Los ojos están abiertos.
+2. **2:10 a.m.** Paras. Los párpados bajan desde arriba y suben desde abajo, la imagen se desenfoca y el teléfono se inclina. Solo queda una rendija con colores borrosos.
+3. **2:31 a.m.** Final: negro, la hora en grande y la frase "La alarma suena en 4 h 29 min."
+
+## Pseudocódigo
+
+```
+evento wheel/touch/teclado → wheelData.frame += deltaY (normalizado por deltaMode)
+
+cada frame:
+  d = wheelData.frame; wheelData.frame = 0
+  velocidad = suavizar(velocidad, d / dt)
+
+  sueño       = SUENO_BASE + SUENO_CRECE · t
+  habituación = 1 / (1 + vistos / HABITUACION)
+  despierta   = max(0, velocidad)/1000 · DESPIERTA · habituación · √brillo
+
+  si velocidad < 0: brillo baja, los ojos se cierran más rápido
+  si velocidad > 0: brillo sube
+
+  apertura += (despierta − sueño · (0.7 + 0.8·(1 − apertura))) · dt
+  feedY    += d
+
+  si brillo = 0            → final "dormir"
+  si apertura = 0 y brillo → final "caída"
+
+  dibujar: párpados (transform), desenfoque, posición del feed,
+           color de la luz, reloj, filtro del sonido
+```
+
+## Lo que respondo en la defensa
+
+- **¿Por qué este gesto encarna el verbo?** Porque desvelarse con el teléfono es, literalmente, scrollear. El gesto de la escena es el mismo que te desvela en la vida real.
+- **¿Qué pasa si el usuario se detiene?** Se duerme. Si no apaga el teléfono, se le cae en la cara.
+- **¿Se gana?** No, y eso sostiene el mensaje. Seguir scrolleando solo te quita horas de sueño. El final tranquilo es invertir el gesto: soltar el teléfono.
+- **¿Quién no podría usarlo?** Quien no puede hacer un gesto continuo, como alguien con temblor o con poca movilidad en las manos, o quien navega con lector de pantalla. Las flechas del teclado ayudan, pero el ritmo sigue exigiendo velocidad. Una versión accesible podría usar una tecla mantenida.
+
+## Bitácora de IA
+
+*(Complétala tú: la tarea pide anotar qué aceptaste y qué descartaste.)*
+
+- Le pedí a Claude (Claude Code) una escena para el brief. La primera propuesta fue *Remar*, un bote en Three.js contra la corriente de un río. La descarté porque se veía genérica y repetía la mecánica del globo de *03-A-Flote* y de Sortie en Mer.
+- Le pedí varias propuestas: *Desvelarse*, *Avivar* (brasas), *Recordar* (una foto que se erosiona) y *Retractarse* (una frase tipográfica). Elegí *Desvelarse*.
+- Claude escribió el código siguiendo el patrón del curso: `wheelData.frame`, `map()`, `clamp()`, un solo `requestAnimationFrame`, y animar solo con transform y opacity, salvo el desenfoque.
+- Lo que acepté:
+- Lo que cambié o descarté:

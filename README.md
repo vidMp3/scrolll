@@ -94,10 +94,10 @@ cada frame:
 
 ## Bitácora de IA
 
-*(Complétala tú: la tarea pide anotar qué aceptaste y qué descartaste.)*
+Usé Claude (Claude Code) durante todo el proyecto.
 
-- Le pedí a Claude (Claude Code) una escena para el brief. La primera propuesta fue *Remar*, un bote en Three.js contra la corriente de un río. La descarté porque se veía genérica y repetía la mecánica del globo de *03-A-Flote* y de Sortie en Mer.
-- Le pedí varias propuestas: *Desvelarse*, *Avivar* (brasas), *Recordar* (una foto que se erosiona) y *Retractarse* (una frase tipográfica). Elegí *Desvelarse*.
-- Claude escribió el código siguiendo el patrón del curso: `wheelData.frame`, `map()`, `clamp()`, un solo `requestAnimationFrame`, y animar solo con transform y opacity, salvo el desenfoque.
-- Lo que acepté:
-- Lo que cambié o descarté:
+- **Primer intento, descartado.** Le pasé el brief y propuso *Remar*: un bote en Three.js contra la corriente de un río. Lo descarté porque visualmente no me gustó y porque repetía la mecánica del globo de *03-A-Flote* y de Sortie en Mer.
+- **Propuestas.** Le pasé la presentación y el repo de la clase y le pedí varias ideas. Propuso *Desvelarse*, *Avivar* (brasas), *Recordar* (una foto que se erosiona) y *Retractarse* (una frase tipográfica).
+- **Lo que acepté:** el verbo *Desvelarse*. Me gustó que el gesto no se disfrace: scrollear es scrollear, dentro y fuera de la escena. También acepté la mecánica: el sueño como fuerza constante, el scroll que abre los ojos, el teléfono que se cae si paras y el teléfono que sueltas si inviertes. Y acepté el código, que sigue el patrón de clase con `wheelData.frame`, `map()`, `clamp()` y un solo `requestAnimationFrame`.
+- **Lo que pedí cambiar:** le pasé las diapositivas de S10 para revisar que cumpliera las reglas. Encontró que el desenfoque y la luz animaban propiedades que no son transform ni opacity, y que el táctil no usaba `pointermove`. Lo corrigió.
+- **Lo que no hice todavía:** no modifiqué el código a mano ni he probado el rendimiento con CPU 4× más lento.

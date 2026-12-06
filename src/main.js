@@ -12,7 +12,7 @@ console.log("Desvelarse.");
 // Referencias al DOM ---------------------------------------------------------------
 const $ = (id) => document.getElementById(id);
 const escena = $("escena"), sosten = $("sosten"), movil = $("movil"), feed = $("feed");
-const velo = $("velo"), glow = $("glow"), sup = $("sup"), inf = $("inf");
+const velo = $("velo"), glows = $("glows"), niebla = $("niebla"), sup = $("sup"), inf = $("inf");
 const sangre = $("sangre"), vineta = $("vineta"), negro = $("negro");
 const horaEl = $("hora"), bateriaEl = $("bateria");
 const final = $("final"), finalHora = $("final-hora"), finalTexto = $("final-texto"), finalDato = $("final-dato");
@@ -43,6 +43,15 @@ const POSTS = [
   { u: "dormir.mejor", c: "cómo dormirte en 2 minutos (método militar)", l: "1,2 M", g: "#8fb8ff",
     img: "radial-gradient(circle at 70% 30%,#e8f0ff 0 13%,transparent 13.5%),radial-gradient(circle at 77% 25%,#1b2a52 0 13%,transparent 13.5%),linear-gradient(#1b2a52,#0d1530)" },
 ];
+// La luz del cuarto: una capa por color de publicación. El color se pone una vez;
+// lo que se anima cada frame es la opacidad de cada capa.
+const LUCES = POSTS.map((p) => {
+  const el = document.createElement("div");
+  el.className = "glow";
+  el.style.setProperty("--glow", p.g);
+  glows.appendChild(el);
+  return { el, peso: 0 };
+});
 const ICONOS = '<svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 0 1-11.5 7.2L4 20l1-4.2A8 8 0 1 1 20 12z"/></svg><svg viewBox="0 0 24 24"><path d="M21 4 10 14M21 4l-7 17-4-7-7-4z"/></svg>';
 // -------------------------------------------------------------------------
 
@@ -77,7 +86,6 @@ const MIN_POR_SEG = 1;        // un segundo real es un minuto de la noche
 function map(v, a1, b1, a2, b2) { return a2 + (b2 - a2) * ((v - a1) / (b1 - a1)); }
 function clamp(v, min, max) { return Math.min(max, Math.max(min, v)); }
 function suave(dt, rapidez) { return 1 - Math.exp(-rapidez * dt); }
-function hexRgb(h) { const n = parseInt(h.slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255]; }
 function horaTexto(min) {
   const h = Math.floor(min / 60) % 12 || 12, m = Math.floor(min % 60);
   return `${h}:${String(m).padStart(2, "0")}`;
@@ -171,15 +179,16 @@ addEventListener("wheel", (event) => {
   sumar(event.deltaY * factor);
 }, { passive: false });
 
+// táctil: pointermove con touch-action: none (en el CSS del body)
 let toqueY = null;
-addEventListener("touchstart", (e) => { toqueY = e.touches[0].clientY; }, { passive: true });
-addEventListener("touchmove", (e) => {
-  e.preventDefault();
-  const y = e.touches[0].clientY;
-  if (toqueY !== null) sumar((toqueY - y) * 1.8);
-  toqueY = y;
-}, { passive: false });
-addEventListener("touchend", () => { toqueY = null; });
+addEventListener("pointerdown", (e) => { if (e.pointerType !== "mouse") toqueY = e.clientY; });
+addEventListener("pointermove", (e) => {
+  if (toqueY === null || e.pointerType === "mouse") return;
+  sumar((toqueY - e.clientY) * 1.8);
+  toqueY = e.clientY;
+});
+addEventListener("pointerup", () => { toqueY = null; });
+addEventListener("pointercancel", () => { toqueY = null; });
 
 addEventListener("keydown", (e) => {
   const paso = { ArrowDown: 90, PageDown: 260, " ": 160, ArrowUp: -90, PageUp: -260 }[e.key];
@@ -192,9 +201,10 @@ otra.addEventListener("click", () => reiniciar());
 // Estado inicial: la escena abre a media noche, ya scrolleando ---------------------------------------------------------------
 function reiniciar() {
   ojos = { apertura: 0.78, parpadeo: -1, durParpadeo: 0.16, siguiente: 2.5, sacudida: 0, rozo: false };
-  telefono = { brillo: 1, feedY: altoPost * 3.4, feedVisible: altoPost * 3.4, vistos: 3, color: hexRgb(POSTS[3].g) };
+  telefono = { brillo: 1, feedY: altoPost * 3.4, feedVisible: altoPost * 3.4, vistos: 3 };
   noche = { t: 0, tic: 0 };
   fin = null;
+  LUCES.forEach((luz, i) => (luz.peso = i === 3 ? 1 : 0));
   wheelData.frame = 0; gesto.velocidad = 0;
   final.hidden = true; document.body.classList.remove("fin");
   negro.style.opacity = 0;
@@ -205,7 +215,7 @@ function reiniciar() {
 
 // Loop: leer → normalizar → mapear → suavizar → dibujar ---------------------------------------------------------------
 let previo = performance.now();
-let blurPrevio = -1;
+let horaPrevia = "", bateriaPrevia = -1;
 const reducido = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 function loop(ahora) {
@@ -325,9 +335,8 @@ function dibujar(dt, v) {
   sangre.style.opacity = (1 - a) ** 2 * telefono.brillo * 0.55;
   vineta.style.opacity = 0.35 + sueno * 0.65;
 
-  // desenfoque: solo cuando cambia lo suficiente
-  const blur = Math.round((sueno ** 1.6 * 9 + parpadeo * 2) * 4) / 4;
-  if (blur !== blurPrevio) { escena.style.filter = blur > 0 ? `blur(${blur}px)` : "none"; blurPrevio = blur; }
+  // desenfoque: la niebla aparece con el sueño (solo opacidad)
+  niebla.style.opacity = clamp(sueno ** 1.3 * 1.15 + parpadeo * 0.25, 0, 1);
 
   // la cabeza se hunde y el brazo se cansa
   ojos.sacudida *= Math.exp(-6 * dt);
@@ -364,16 +373,18 @@ function dibujar(dt, v) {
 
   // la luz del cuarto toma el color de lo que estás viendo
   const centro = Math.floor((y + altoPost * 0.45) / altoPost);
-  const meta = hexRgb(POSTS[((centro % POSTS.length) + POSTS.length) % POSTS.length].g);
-  telefono.color = telefono.color.map((c, i) => c + (meta[i] - c) * suave(dt, 3));
-  const [r, g, b] = telefono.color.map(Math.round);
-  glow.style.setProperty("--glow", `rgb(${r},${g},${b})`);
-  glow.style.opacity = telefono.brillo * (0.42 + 0.06 * Math.sin(performance.now() / 260));
+  const actual = ((centro % POSTS.length) + POSTS.length) % POSTS.length;
+  const pulso = telefono.brillo * (0.42 + 0.06 * Math.sin(performance.now() / 260));
+  LUCES.forEach((luz, i) => {
+    luz.peso += ((i === actual ? 1 : 0) - luz.peso) * suave(dt, 3);
+    luz.el.style.opacity = luz.peso < 0.004 ? 0 : luz.peso * pulso;
+  });
 
   // reloj y batería
   const min = INICIO + noche.t * MIN_POR_SEG;
-  horaEl.textContent = horaTexto(min);
-  bateriaEl.textContent = Math.max(1, Math.round(23 - noche.t / 6));
+  const h = horaTexto(min), bat = Math.max(1, Math.round(23 - noche.t / 6));
+  if (h !== horaPrevia) { horaEl.textContent = h; horaPrevia = h; }
+  if (bat !== bateriaPrevia) { bateriaEl.textContent = bat; bateriaPrevia = bat; }
 
   // el sonido se ensordece cuando cierras los ojos
   if (audio && audio.on) audio.filtro.frequency.setTargetAtTime(map(a, 0, 1, 260, 9000), audio.ctx.currentTime, 0.08);

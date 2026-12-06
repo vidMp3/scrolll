@@ -10,11 +10,11 @@
 html,body{height:100%;margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow:hidden;overscroll-behavior:none;touch-action:none;-webkit-user-select:none;user-select:none}
 
-#escena{position:fixed;inset:-4%;will-change:transform,filter}
+#escena{position:fixed;inset:-4%;will-change:transform}
 .techo{position:absolute;inset:0;background:radial-gradient(ellipse 70% 60% at 50% 46%,#121a2b 0%,#0a0f1a 45%,#04060b 100%)}
 .coche{position:absolute;top:-40%;left:0;width:55vw;height:180%;transform:translateX(-140vw) rotate(-18deg);background:repeating-linear-gradient(90deg,rgba(255,214,170,.07) 0 2.6vw,transparent 2.6vw 4.4vw);animation:coche 17s linear 4s infinite;mix-blend-mode:screen}
 @keyframes coche{0%{transform:translateX(-140vw) rotate(-18deg)}22%{transform:translateX(160vw) rotate(-10deg)}100%{transform:translateX(160vw) rotate(-10deg)}}
-.glow{position:absolute;left:50%;top:48%;width:150vmax;height:150vmax;margin:-75vmax 0 0 -75vmax;border-radius:50%;background:radial-gradient(circle,var(--glow) 0%,color-mix(in srgb,var(--glow) 35%,transparent) 14%,transparent 48%);opacity:.6;mix-blend-mode:screen}
+.glow{position:absolute;left:50%;top:48%;width:150vmax;height:150vmax;margin:-75vmax 0 0 -75vmax;border-radius:50%;background:radial-gradient(circle,var(--glow) 0%,color-mix(in srgb,var(--glow) 35%,transparent) 14%,transparent 48%);opacity:0;mix-blend-mode:screen;will-change:opacity}
 
 .sosten{position:absolute;inset:0;display:grid;place-items:center;perspective:1400px}
 .movil{--ph:min(80svh,132vw,880px);height:var(--ph);width:calc(var(--ph)*.48);border-radius:calc(var(--ph)*.075);background:#0d0f14;padding:calc(var(--ph)*.012);box-shadow:0 0 0 1px #2a2f3a,inset 0 0 0 1px #000,0 calc(var(--ph)*.04) calc(var(--ph)*.08) rgba(0,0,0,.65);transform:rotateX(9deg);will-change:transform}
@@ -40,6 +40,7 @@ body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-se
 .velo{position:absolute;inset:0;z-index:3;background:#000;opacity:0;pointer-events:none}
 .cristal{position:absolute;inset:0;z-index:4;background:linear-gradient(125deg,rgba(255,255,255,.07),transparent 38%);pointer-events:none}
 
+.niebla{position:fixed;inset:0;z-index:4;-webkit-backdrop-filter:blur(11px);backdrop-filter:blur(11px);opacity:0;pointer-events:none;will-change:opacity}
 .parpado{position:fixed;left:-15vw;width:130vw;height:80vh;z-index:5;background:#080403;will-change:transform;pointer-events:none}
 .sup{top:0;border-radius:0 0 50% 50%/0 0 34% 34%;box-shadow:0 2vh 7vh 4vh #080403}
 .inf{top:0;border-radius:50% 50% 0 0/34% 34% 0 0;box-shadow:0 -2vh 7vh 4vh #080403}

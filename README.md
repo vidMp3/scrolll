@@ -43,6 +43,16 @@ Para revisar estados sin jugar: `?ojos=0.2`, `?fin=caida`, `?fin=dormir`.
    - **Sonido:** se oye el ruido del cuarto, el tic-tac del reloj y un clic por cada publicación que pasa. Todo pasa por un filtro pasa-bajos que se cierra junto con los ojos, así que detrás de los párpados el cuarto suena apagado.
    - **Sacudida:** si casi te duermes y el scroll te regresa, la imagen tiembla, como la sacudida hípnica que da justo al quedarse dormido.
 
+## Reglas de la clase que sigue
+
+- **Uso 2 del scroll (nada desborda).** La página no se mueve: se escucha el gesto con `wheel`, normalizando primero `deltaMode`. En táctil se usa `pointermove` con `touch-action: none`, y en teclado `keydown` con flechas, espacio y Re Pág/Av Pág.
+- **El evento solo guarda números.** Suma en `wheelData.frame`. Un solo `requestAnimationFrame` lo vacía, mide la velocidad contra `dt` y dibuja.
+- **Solo transform y opacity.**
+  - Los párpados, el teléfono y el feed se mueven con `transform`.
+  - El desenfoque es una capa fija con `backdrop-filter` que solo cambia de opacidad.
+  - La luz del cuarto son diez capas, una por color de publicación, y solo se anima su opacidad.
+  - La hora y la batería se reescriben solo cuando cambian.
+
 ## Storyboard
 
 1. **1:47 a.m.** El teléfono sobre la cara, el feed a la mitad y la luz rosa del neón en el techo. Los ojos están abiertos.

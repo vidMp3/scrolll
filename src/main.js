@@ -3,7 +3,7 @@
 // Fuerza constante: el sueño cierra los párpados. Velocidad del scroll: abre los ojos y alimenta la luz del teléfono.
 //   scrolleas ↓  → el feed avanza, la luz te despierta, los ojos se abren
 //   paras        → los párpados caen; si te duermes con el teléfono encendido, se te cae en la cara
-//   inviertes ↑  → regresas por lo ya visto, bajas el brillo y sueltas el teléfono: te duermes a propósito
+//   inviertes ↑  → regresas por lo ya visto: también te mantiene despierto, pero rinde menos y el brillo baja despacio
 // Extensión 1 (tiempo): el sueño pesa más cada segundo y el feed rinde menos (habituación).
 // Extensión 2 (otro canal): la luz de la pantalla tiñe el cuarto y el sonido se apaga detrás de los párpados.
 
@@ -75,7 +75,8 @@ const SUENO_BASE = 0.08;      // apertura que pierdes por segundo al empezar (de
 const SUENO_CRECE = 0.0035;   // cuánto más pesa el sueño por cada segundo que pasa
 const DESPIERTA = 0.5;        // apertura que gana un scroll de 1000 px/s sin habituación
 const HABITUACION = 40;       // publicaciones vistas para que el feed rinda la mitad
-const APAGA = 0.35;           // brillo que pierdes por segundo con 1000 px/s hacia arriba
+const APAGA = 0.06;           // brillo que pierdes por segundo con 1000 px/s hacia arriba (lento: releer no te manda a dormir)
+const RELEER = 0.7;           // cuánto te mantiene despierto releer (subir) frente a ver algo nuevo (bajar)
 const INICIO = 107;           // 1:47 a.m. en minutos
 const ALARMA = 420;           // 7:00 a.m.
 const MIN_POR_SEG = 1;        // un segundo real es un minuto de la noche
@@ -245,16 +246,15 @@ function jugar(dt, d, v) {
   const sueno = SUENO_BASE + SUENO_CRECE * noche.t;
   // el feed rinde menos cuanto más has visto
   const habituacion = 1 / (1 + telefono.vistos / HABITUACION);
-  const despierta = (Math.max(0, v) / 1000) * DESPIERTA * habituacion * Math.sqrt(telefono.brillo);
-  let cambio = despierta - sueno * (0.7 + (1 - ojos.apertura) * 0.8);
+  // bajar: ves publicaciones nuevas. subir: relees lo ya visto, que rinde menos, y solo si hay algo arriba
+  const hayArriba = telefono.feedY > 0;
+  const rinde = v > 0 ? 1 : (hayArriba ? RELEER : 0);
+  const despierta = (Math.abs(v) / 1000) * DESPIERTA * rinde * habituacion * Math.sqrt(telefono.brillo);
+  const cambio = despierta - sueno * (0.7 + (1 - ojos.apertura) * 0.8);
 
-  // invertir: bajas el brillo y te dejas ir
-  if (gesto.direccion < 0) {
-    telefono.brillo = clamp(telefono.brillo + (v / 1000) * APAGA * dt, 0, 1);
-    cambio += (v / 1000) * 0.15;
-  } else if (gesto.direccion > 0) {
-    telefono.brillo = clamp(telefono.brillo + (v / 1000) * 0.25 * dt, 0, 1);
-  }
+  // el brillo: bajar lo sube; subir (releer) lo apaga despacio, así que dormirte por releer toma tiempo
+  if (gesto.direccion < 0) telefono.brillo = clamp(telefono.brillo + (v / 1000) * APAGA * dt, 0, 1);
+  else if (gesto.direccion > 0) telefono.brillo = clamp(telefono.brillo + (v / 1000) * 0.25 * dt, 0, 1);
   ojos.apertura = clamp(ojos.apertura + cambio * dt, 0, 1);
 
   // sacudida hípnica: casi te dormiste y el teléfono te regresa
